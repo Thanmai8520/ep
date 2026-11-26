@@ -1,3 +1,13 @@
+Three new tasks on XAPI assigned:
+a.	Case data fetch: XAPI calls the Case/State Inquiry API, pass-through mapping (no elaborate mapping needed)
+b.	Update LLD for the new endpoint
+c.	Update OAS
+	Flow: Salesforce to XAPI to Case Inquiry API via Type Gateway
+	LLD and OAS expected to be completable in one day
+
+
+
+
 API error mapping strategies
 HTTP Error Code Mapping
 	•	Functional failures (e.g. unable to publish to queue) map to technical HTTP errors
