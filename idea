@@ -1,3 +1,29 @@
+Case inquiry API structure update
+Case Inquiry API: Response Structure
+	•	Current POC only returns overall_status, but the API should return ~95% of all case fields
+	•	Required fields: case ID, customer ID, correlation ID, domain, entry type, alerts, modules
+	•	Fields to exclude:
+	◦	PK, SK (database internals)
+	◦	Execution context (not needed for now)
+	◦	Rule ID and rule version (automation engine internals, UI doesn’t need them)
+	•	modules is an array: multiple modules per case, each with attributes (also an array)
+	•	customer_id should be made optional, as it won’t always be available
+API Flow and GraphQL Integration
+	•	Salesforce calls XAPI at GET /cases/$caseId
+	•	XAPI forwards to AWS Case State Management API via the GraphQL endpoint (uncustomized)
+	•	GraphQL query must be embedded in the request body, even though the outer call is a GET
+	•	Query must fetch the full case structure, not just overall status
+OAS Response Schema Update
+	•	Response schema (case_data) must reflect the full data model structure
+	•	Reference the data model page for the correct structure
+	•	Use Claude (cloud license just installed) to generate the correct response schema with proper prompts
+Next Steps
+	•	Update OAS response schema with full case structure (Thanmai) Include all fields except PK, SK, execution context, rule ID, and rule version. Target: within 1 hour.
+	•	Embed GraphQL query in XAPI request body (Thanmai) Ensure the full case data query is sent to the backend, not just case ID.
+
+
+
+
 Three new tasks on XAPI assigned:
 a.	Case data fetch: XAPI calls the Case/State Inquiry API, pass-through mapping (no elaborate mapping needed)
 b.	Update LLD for the new endpoint
