@@ -1,3 +1,34 @@
+API error response consistency
+Stripe Onboarding Timeline
+	•	Suresh confirmed AWS setup (Lambdas) is ready
+	•	Stripe onboarding pushed to next sprint, pending pipeline requirements
+	•	Current sprint: use the ticket for analysis and documentation
+	◦	Validate the OS already created
+XAPI Changes and REST Client
+	•	Most XAPI changes complete except REST client implementation
+	•	REST client blocked on Saurabh’s bandwidth
+	◦	Need to connect with Saurabh to unblock
+	•	Completion required by Monday so the theater token fix can follow
+Error Response Consistency
+	•	Mismatch found in Bridge API (publish endpoint) error response
+	•	All APIs must follow the generic error structure
+	◦	Case management API: verify all error and success scenarios are covered
+	◦	SQS publish endpoint: re-check error mapping
+	•	Error responses must be consistently structured across all APIs
+Local Testing and SIT Deployment Flow
+	•	Local test flow: trigger XAPI → Case Management API (localhost + port config)
+	◦	Use Insomnia or curl to hit /cases/{caseID} and confirm backend is reachable
+	•	SIT flow: Case Management API runs in ECS on AWS, behind an ALB
+	◦	ALB mapped to Tike gateway
+	◦	XAPI must be configured to hit the Tike endpoint, which routes to ECS
+Next Steps
+	•	Complete REST client implementation in XAPI Coordinate with Saurabh. Must be done by Monday to unblock theater token fix.
+	•	Cross-check error response structure in Case Management and Bridge APIs Ensure all error responses conform to the agreed generic error structure, especially the SQS publish endpoint.
+	•	Run local end-to-end test via XAPI to Case Management API Configure localhost endpoint in XAPI and trigger via Insomnia or curl to confirm the call reaches the backend.
+
+
+
+
 Case inquiry API structure update
 Case Inquiry API: Response Structure
 	•	Current POC only returns overall_status, but the API should return ~95% of all case fields
