@@ -1,3 +1,42 @@
+KYC execution context design
+KYC State DB Structure
+	•	Execution context saved as a single object in the KYC state DB, containing only the latest snapshot
+	•	Multiple lambdas update the KYC state DB in sequence:
+	◦	Consumer Lambda puts basic data first
+	◦	KYC state builder creates modules
+	◦	Update results Lambda updates keys only
+	◦	Error handler updates on failure
+Execution History: Proposed Change
+	•	Currently only one execution context saved, no retry history tracked
+	•	Proposed: add an execution_history field alongside the current execution_context
+	◦	On retry, current context moves to history; new context replaces it
+	◦	Only the previous execution ID captured in history (not full data, to avoid TMI)
+	•	PK and SK stay the same across retries (case ID, customer ID, correlation ID)
+	◦	Only the context field changes, not the case itself
+Retry and Error Flow
+	•	On failure, event published to error queue
+	•	Error queue Lambda writes to DB, then triggers retry Lambda every 30 minutes
+	◦	Retry Lambda reads events, triggers target Lambda, waits for result
+	◦	Treats no response as failure, moves to next retry step
+	•	Terminal states: successful update or error handler completion
+Context Validation and Completion Timestamps
+	•	completed_at and updated_at timestamps set by the two terminal components:
+	◦	Successful path: update results Lambda
+	◦	Failed path: error handler
+	•	started_at set at orchestrator execution start
+	•	Context update task currently in progress
+Dev Workflow and Testing Guidance
+	•	Lambda testing blocked by connectivity issues across environments
+	•	Advised to use old AWS environment until new access is granted (same behavior, can deploy latest code there)
+	•	Workflow guidance for using AI coding tools:
+	◦	Create a plan first, review it before implementation
+	◦	Ask for test cases to run after implementation
+	◦	Always read and understand the code; don’t trust Claude blindly
+Next Steps
+	•	Implement execution history field in KYC state DB Move old execution context to history on retry; add new context as current. Test thoroughly in old AWS environment.
+	•	Verify report links pasted in the Jira ticket Orchestrator code may already have this; confirm and add if missing.
+
+
 API error response consistency
 Stripe Onboarding Timeline
 	•	Suresh confirmed AWS setup (Lambdas) is ready
